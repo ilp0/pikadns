@@ -50,7 +50,8 @@ fn parse_host(host: &str, base: &str) -> Option<(String, String)> {
     // Every label before the IP must be a valid DNS label. This also keeps the
     // returned fqdn free of characters that could break out into HTML or the
     // redirect authority, so it is safe to reflect.
-    let label_ok = |l: &&str| !l.is_empty() && l.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
+    let label_ok =
+        |l: &&str| !l.is_empty() && l.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-');
     if !labels.iter().all(label_ok) {
         return None;
     }
@@ -65,7 +66,8 @@ async fn upsert(cfg: &Config, name: &str, ip: &str) -> Result<&'static str, Stri
         "https://api.cloudflare.com/client/v4/zones/{}/dns_records",
         cfg.zone
     );
-    let body = json!({ "type": "A", "name": name, "content": ip, "ttl": cfg.ttl, "proxied": false });
+    let body =
+        json!({ "type": "A", "name": name, "content": ip, "ttl": cfg.ttl, "proxied": false });
 
     let existing = http
         .get(&url)
@@ -149,9 +151,15 @@ async fn main() {
         token: env::var("CF_API_TOKEN").expect("CF_API_TOKEN is required"),
         zone: env::var("CF_ZONE_ID").expect("CF_ZONE_ID is required"),
         base: env::var("PIKA_BASE").expect("PIKA_BASE is required (e.g. pika.example.com)"),
-        ttl: env::var("TTL").ok().and_then(|s| s.parse().ok()).unwrap_or(300),
+        ttl: env::var("TTL")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(300),
     };
-    let port: u16 = env::var("PORT").ok().and_then(|s| s.parse().ok()).unwrap_or(8080);
+    let port: u16 = env::var("PORT")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(8080);
 
     let app = Router::new()
         .route("/healthz", get(|| async { "ok" }))
